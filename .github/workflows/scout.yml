@@ -2,7 +2,8 @@ name: Docker Build and Scan
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
+  workflow_dispatch:
 
 jobs:
   build-and-scan:
@@ -13,8 +14,13 @@ jobs:
       packages: write
       security-events: write
 
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/hw0-docker-scout:latest
+      DOCKER_SCOUT_HUB_USER: ${{ secrets.DOCKER_SCOUT_HUB_USER }}
+      DOCKER_SCOUT_HUB_PASSWORD: ${{ secrets.DOCKER_SCOUT_HUB_PASSWORD }}
+
     steps:
-      - name: Checkout repo
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Login to GHCR
@@ -29,10 +35,10 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/hw0-docker-scout:latest
+          tags: ${{ env.IMAGE }}
 
-      - name: Run Docker Scout scan
+      - name: Docker Scout CVEs
         uses: docker/scout-action@v1
         with:
           command: cves
-          image: ghcr.io/${{ github.repository_owner }}/hw0-docker-scout:latest
+          image: ${{ env.IMAGE }}
